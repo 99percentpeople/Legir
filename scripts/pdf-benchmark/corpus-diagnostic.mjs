@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const [manifestPath, output] = process.argv.slice(2);
 if (!manifestPath || !output)
-  throw new Error("Usage: node corpus-diagnostic.mjs MANIFEST OUTPUT_JSON");
+  throw new Error("Usage: bun corpus-diagnostic.mjs MANIFEST OUTPUT_JSON");
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 await mkdir(dirname(output), { recursive: true });
 let root;

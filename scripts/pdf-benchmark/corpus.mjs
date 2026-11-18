@@ -9,7 +9,7 @@ import { cpus, totalmem, loadavg } from "node:os";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const [manifestPath, output, rounds = "3"] = process.argv.slice(2);
 if (!manifestPath || !output)
-  throw new Error("Usage: node corpus.mjs MANIFEST OUTPUT [ROUNDS]");
+  throw new Error("Usage: bun corpus.mjs MANIFEST OUTPUT [ROUNDS]");
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 await mkdir(output, { recursive: true });
 const resultsFile = join(output, "results.json");

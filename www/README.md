@@ -7,7 +7,7 @@ application's manifest.
 
 ## Install and build independently
 
-Use Node 24 and Bun 1.4.2. From a clean repository checkout:
+Use Bun 1.4.2. From a clean repository checkout:
 
 ```sh
 bun install --frozen-lockfile --filter '!./' --filter legir-www --linker hoisted --ignore-scripts --force

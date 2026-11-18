@@ -4,7 +4,7 @@ Portable data contracts and geometry/editing policies shared by Legir, the PDF
 core and future consumers. No runtime package dependencies, UI framework, AI
 configuration, desktop API or PDF engine.
 
-Install with `bun add @legir/pdf-model` or `npm install @legir/pdf-model`.
+Install with `bun add @legir/pdf-model`.
 
 ```ts
 import { FieldType, type FormField, type Annotation } from "@legir/pdf-model";

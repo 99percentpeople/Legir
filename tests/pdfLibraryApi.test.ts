@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { workspacePackageAliases } from "../config/vite/workspacePackages";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const packages = ["pdf-model", "pdf-core", "pdf-renderer"];
+const packages = ["pdfium", "pdf-model", "pdf-core", "pdf-renderer"];
 
 describe("public library API", () => {
   it.each(packages)(
@@ -18,8 +18,21 @@ describe("public library API", () => {
       );
       for (const [subpath, entry] of Object.entries(manifest.exports) as [
         string,
-        { import: string; types: string },
+        string | { import: string; types: string },
       ][]) {
+        if (typeof entry === "string") {
+          expect([name, subpath, entry]).toEqual([
+            "pdfium",
+            "./wasm/*",
+            "./wasm/*",
+          ]);
+          expect(
+            workspacePackageAliases.some((alias) =>
+              alias.find.test("@legir/pdfium/wasm/pdfium.wasm"),
+            ),
+          ).toBe(false);
+          continue;
+        }
         expect(subpath).not.toContain("*");
         expect(fs.existsSync(path.join(directory, entry.import))).toBe(true);
         expect(fs.existsSync(path.join(directory, entry.types))).toBe(true);

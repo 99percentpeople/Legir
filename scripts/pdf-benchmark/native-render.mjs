@@ -12,7 +12,7 @@ import { createPDFium } from "../../packages/pdfium/dist/index.js";
 const [wasmDir, manifestPath, output, referencePath] = process.argv.slice(2);
 if (!output)
   throw new Error(
-    "Usage: node native-render.mjs WASM_DIR MANIFEST OUTPUT_JSON [REFERENCE_JSON]",
+    "Usage: bun native-render.mjs WASM_DIR MANIFEST OUTPUT_JSON [REFERENCE_JSON]",
   );
 const engine = await createPDFium({
   moduleUrl: pathToFileURL(resolve(wasmDir, "pdfium.js")).href,

@@ -1,6 +1,6 @@
 # PDF regression and performance tools
 
-Run from an installed Legir checkout with Node, Playwright and Chromium available.
+Run from an installed Legir checkout with Bun, Playwright and Chromium available.
 The reference run used `/usr/bin/chromium`; override with `CHROMIUM_PATH`.
 Browser automation and independent PDF readers are manual-test dependencies only.
 For automated application/SDK coverage, see [tests/README.md](../../tests/README.md).
@@ -37,9 +37,9 @@ directory. The legacy `docs/performance/` location is also ignored.
 
 ```sh
 bun run build:pdfium
-node scripts/pdf-benchmark/fixtures.mjs /tmp/pdf-fixtures
+bun scripts/pdf-benchmark/fixtures.mjs /tmp/pdf-fixtures
 # Separately serve the normal production app build (with its PWA service worker):
-node scripts/pdf-benchmark/ui.mjs http://127.0.0.1:5189 /tmp/pdf-fixtures/donor.pdf /tmp/pdf-ui
+bun scripts/pdf-benchmark/ui.mjs http://127.0.0.1:5189 /tmp/pdf-fixtures/donor.pdf /tmp/pdf-ui
 ```
 
 The generator supplies a 12-page form file, a 60-page image file and a four-page
@@ -83,11 +83,11 @@ three-engine results are historical references. No application source
 is patched; this entry invokes each revision's normal services and worker RPCs.
 
 ```sh
-node scripts/pdf-benchmark/build.mjs /tmp/original /tmp/build-original corpus-entry.ts
-node scripts/pdf-benchmark/build.mjs /path/to/Legir /tmp/build-pdfium corpus-entry.ts
-node scripts/pdf-benchmark/corpus.mjs /tmp/manifest.json /tmp/corpus-results 3
-node scripts/pdf-benchmark/corpus-validate.mjs /tmp/manifest.json /tmp/corpus-results/results.json /tmp/corpus-validation
-node scripts/pdf-benchmark/corpus-summary.mjs /tmp/corpus-results/results.json /tmp/corpus-summary.json
+bun scripts/pdf-benchmark/build.mjs /tmp/original /tmp/build-original corpus-entry.ts
+bun scripts/pdf-benchmark/build.mjs /path/to/Legir /tmp/build-pdfium corpus-entry.ts
+bun scripts/pdf-benchmark/corpus.mjs /tmp/manifest.json /tmp/corpus-results 3
+bun scripts/pdf-benchmark/corpus-validate.mjs /tmp/manifest.json /tmp/corpus-results/results.json /tmp/corpus-validation
+bun scripts/pdf-benchmark/corpus-summary.mjs /tmp/corpus-results/results.json /tmp/corpus-summary.json
 ```
 
 The manifest has `variants: [{id, build, revision}]` and
@@ -171,7 +171,7 @@ hash and transform matches (nonzero exit on mismatch). Cache limits and cleanup
 after document closure are also asserted. Set
 `PDF_IMAGE_CACHE_BYTES=0` to diagnose the native large-image cache fallback;
 its byte/count/decode/eviction statistics are recorded after each render and
-document closure. This direct Node run excludes canvas/RPC/presentation costs;
+document closure. This direct Bun run excludes canvas/RPC/presentation costs;
 use `corpus.mjs` for browser performance and memory claims.
 
 Set `PDF_RENDER_PROGRESSIVE=1` on `native-render.mjs` to exercise the resumable

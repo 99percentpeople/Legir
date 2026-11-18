@@ -9,7 +9,7 @@ import {
   rgb,
 } from "@legir/pdfium/authoring";
 const output = process.argv[2];
-if (!output) throw new Error("Usage: node fixtures.mjs OUTPUT");
+if (!output) throw new Error("Usage: bun fixtures.mjs OUTPUT");
 await mkdir(output, { recursive: true });
 let seed = 81273819;
 const random = () => {

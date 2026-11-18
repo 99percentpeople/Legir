@@ -5,9 +5,9 @@
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "bun run --cwd ../packages/pdf-model build && tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "dev": "bun --bun vite",
+    "build": "bun run --cwd ../packages/pdf-model build && bun --bun tsc --noEmit && bun --bun vite build",
+    "preview": "bun --bun vite preview"
   },
   "dependencies": {
     "@dnd-kit/dom": "0.5.3",
@@ -40,7 +40,7 @@
   },
   "packageManager": "bun@1.4.2",
   "engines": {
-    "node": "24.x"
+    "bun": ">=1.4.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",

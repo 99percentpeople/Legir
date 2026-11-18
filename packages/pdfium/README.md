@@ -9,7 +9,7 @@ Native source revisions and the Emscripten toolchain are pinned in
 and reversible transactions so editing and rendering can share a document.
 These extensions use internal PDFium APIs and must be checked when upgrading.
 
-Install with `bun add @legir/pdfium` or `npm install @legir/pdfium`.
+Install with `bun add @legir/pdfium`.
 
 ## Use from a worker or Node
 

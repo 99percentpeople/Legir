@@ -11,7 +11,7 @@ const exec = promisify(execFile);
 const [manifestPath, resultsPath, output] = process.argv.slice(2);
 if (!manifestPath || !resultsPath || !output)
   throw new Error(
-    "Usage: node corpus-validate.mjs MANIFEST RESULTS_JSON OUTPUT",
+    "Usage: bun corpus-validate.mjs MANIFEST RESULTS_JSON OUTPUT",
   );
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 const results = JSON.parse(await readFile(resultsPath, "utf8"));

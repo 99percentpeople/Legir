@@ -10,13 +10,13 @@ bun run lint
 ```
 
 The application command verifies the pinned WASM artifacts and builds the SDK
-before Vitest starts. Each library has its own Vitest config and `test` command;
-root `test` aggregates all of them with the application project. Libraries default
-to Node, the application defaults to jsdom, and browser-specific cases use
-explicit per-file environment overrides.
+before Vitest starts. Each library has its own Vitest config and `test` command.
+The root `test` command runs all projects under Bun. Libraries use Vitest's
+`node` environment and the application uses jsdom. The jsdom patch registers
+Bun's VM window proxy with the same event target so window listeners work.
 
 `modelsDevSnapshot.setup.ts` maps the catalog's Vite asset URL to a data URL
-containing the same checked-in JSON. Node tests exercise real fetch/JSON parsing
+containing the same checked-in JSON. Tests exercise real fetch/JSON parsing
 without a Vite asset server or a network request to models.dev.
 
 | Area                                                                                    | Responsibility                                                                                                                                                                        |
@@ -45,7 +45,7 @@ image pages. It generates the full 60-page image fixture in a temporary director
 and removes the outputs after the test.
 
 Do not infer browser scheduling, display quality, process peak memory or Tauri
-WebView behavior from jsdom/Node tests. Run the relevant manual browser tools when
+WebView behavior from these automated tests. Run the relevant manual browser tools when
 those paths change, and keep performance measurement separate from validation.
 Retired duplicate/experimental tools are listed in the [benchmark archive](../scripts/pdf-benchmark/ARCHIVE.md).
 
@@ -54,7 +54,7 @@ Retired duplicate/experimental tools are listed in the [benchmark archive](../sc
 `bun run test` builds all workspace libraries and checks dependency boundaries
 before running all library and application regressions. `bun run test:consumer` separately
 packs all four libraries, installs their tarballs outside this repository and
-runs `scripts/pdf-consumer-smoke.mjs` under plain Node. It covers AcroForm import,
+runs `scripts/pdf-consumer-smoke.mjs` under Bun. It covers AcroForm import,
 fill, save, flatten, raster parity, transactional rollback and explicit native
 cleanup without Vite aliases, application source, React or Tauri. These checks
 also run in the CI validation job. They do not replace browser or native desktop

@@ -19,7 +19,7 @@
   ],
   "scripts": {
     "update:ai-catalog": "bun scripts/update-models-dev.ts",
-    "dev": "bun run build:packages && vite",
+    "dev": "bun packages/pdfium/scripts/verify-artifacts.mjs && vite",
     "dev:www": "bun run --cwd www dev",
     "dev:app": "tauri dev",
     "build": "bun run build:packages && tsc --noEmit && vite build",
@@ -45,8 +45,8 @@
     "build:native:pdfium": "bun run --cwd packages/pdfium build:native",
     "test:pdfium": "bun run --cwd packages/pdfium test",
     "build:packages": "bun run build:pdfium && bun run --cwd packages/pdf-model build && bun run --cwd packages/pdf-core build && bun run --cwd packages/pdf-renderer build",
-    "check:boundaries": "node scripts/check-module-boundaries.mjs",
-    "test:consumer": "bun run build:packages && node scripts/check-package-consumer.mjs"
+    "check:boundaries": "bun scripts/check-module-boundaries.mjs",
+    "test:consumer": "bun run build:packages && bun scripts/check-package-consumer.mjs"
   },
   "lint-staged": {
     "**/*.{js,jsx,ts,tsx,css,html,json,md}": [
@@ -141,6 +141,9 @@
     "vitest": "5.1.0"
   },
   "engines": {
-    "node": ">=24"
+    "bun": ">=1.4.2"
+  },
+  "patchedDependencies": {
+    "jsdom@31.0.0": "patches/jsdom@31.0.0.patch"
   }
 }

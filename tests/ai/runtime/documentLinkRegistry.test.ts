@@ -14,7 +14,7 @@ import { page } from "../../helpers/editorStore";
 const sessions = new Map<string, EditorTabSession>();
 const created: EditorTabSession[] = [];
 afterEach(() => {
-  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   created.splice(0).forEach((session) => session.runtime.dispose());
   sessions.clear();
   localStorage.clear();
@@ -99,17 +99,19 @@ test("keeps PDF identity after closing, reopening and restoring without supporti
 });
 
 test("retries a short ID collision without changing another PDF's saved binding", async () => {
-  let draws = 0;
-  vi.spyOn(crypto, "getRandomValues").mockImplementation((array) => {
-    (array as Uint8Array).fill(draws++ < 2 ? 0 : 1);
-    return array;
+  const draws = [0, 0, 1];
+  const getRandomValues = vi.fn((bytes: Uint8Array) => {
+    const next = draws.shift();
+    if (next === undefined) throw new Error("Unexpected extra ID generation");
+    return bytes.fill(next);
   });
+  vi.stubGlobal("crypto", { getRandomValues });
   add("a", webTarget("file-a"));
   const firstId = registry().getDocumentLinkId("a");
   add("b", webTarget("file-b"));
   const restored = registry();
   const secondId = restored.getDocumentLinkId("b");
-  expect(draws).toBe(3);
+  expect(getRandomValues).toHaveBeenCalledTimes(3);
   expect(secondId).not.toBe(firstId);
   const final = registry();
   expect(final.getDocumentLinkId("a")).toBe(firstId);

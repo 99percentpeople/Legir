@@ -40,9 +40,9 @@
     }
   },
   "scripts": {
-    "build": "node -e \"require('node:fs').rmSync('dist', {recursive:true, force:true})\" && tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run --config vitest.config.ts"
+    "build": "rm -rf dist && bun --bun tsc -p tsconfig.json",
+    "typecheck": "bun --bun tsc -p tsconfig.json --noEmit",
+    "test": "bun --bun vitest run --config vitest.config.ts"
   },
   "dependencies": {
     "@legir/pdf-model": "workspace:*",

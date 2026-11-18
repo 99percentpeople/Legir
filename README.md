@@ -30,6 +30,8 @@ It is built for practical document work rather than generic file preview. You ca
 
 ## Quick Start
 
+Use Bun 1.4.2 to install dependencies and run the development server.
+
 ```bash
 bun install
 bun run dev
@@ -72,11 +74,11 @@ The application now consumes `@legir/pdf-model`, `@legir/pdf-core` and
 `@legir/pdf-renderer` alongside the existing `@legir/pdfium` SDK. Their source
 lives in `packages/`; the app supplies events, fonts, assets and worker factories
 through a narrow host adapter. See [the package guide](packages/README.md) for
-module boundaries and standalone Node/browser examples.
+module boundaries and standalone Bun and browser examples.
 
 Run `bun run build:packages` to build all libraries, `bun run check:boundaries`
 to enforce their dependency direction, and `bun run test:consumer` to verify
-packed artifacts from a plain Node project outside this repository. The latter
+packed artifacts from a standalone Bun project outside this repository. The latter
 packs locally for verification; tagged builds publish the same tarballs to npm.
 The [standalone browser example](examples/pdf-browser/README.md) is also
 typechecked and built against those installed tarballs. Set

@@ -39,10 +39,10 @@
     }
   },
   "scripts": {
-    "build": "node scripts/verify-artifacts.mjs && tsc -p tsconfig.json",
+    "build": "bun scripts/verify-artifacts.mjs && bun --bun tsc -p tsconfig.json",
     "build:native": "python3 scripts/build.py",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run --config vitest.config.ts",
+    "typecheck": "bun --bun tsc -p tsconfig.json --noEmit",
+    "test": "bun --bun vitest run --config vitest.config.ts",
     "prepack": "bun run build"
   },
   "devDependencies": {

@@ -28,7 +28,7 @@ const output = process.argv[4];
 const engine = process.argv[5] ?? "pdfium";
 if (!baseUrl || !donorFile || !output)
   throw new Error(
-    "Usage: node ui.mjs PRODUCTION_URL DONOR_PDF OUTPUT [pdfium|pdfjs]",
+    "Usage: bun ui.mjs PRODUCTION_URL DONOR_PDF OUTPUT [pdfium|pdfjs]",
   );
 if (!["pdfium", "pdfjs"].includes(engine)) throw new Error("Unknown engine");
 await (await import("node:fs/promises")).mkdir(output, { recursive: true });

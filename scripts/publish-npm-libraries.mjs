@@ -92,8 +92,19 @@ export async function publishNpmLibraries(
     }
     console.log(`Publishing ${pkg.name}@${version}`);
     execFileSync(
-      "npm",
-      ["publish", pkg.file, "--access", "public", "--registry", registry],
+      "bun",
+      // npm CLI supplies the OIDC provenance attestation for the tarball.
+      [
+        "x",
+        "--bun",
+        "npm@11.11.1",
+        "publish",
+        pkg.file,
+        "--access",
+        "public",
+        "--registry",
+        registry,
+      ],
       { stdio: "inherit" },
     );
   }

@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { profilePlugin } from "./profile-plugin.mjs";
 const [checkout, output, entry = "corpus-entry.ts"] = process.argv.slice(2);
 if (!checkout || !output)
-  throw new Error("Usage: node build.mjs CHECKOUT OUTPUT [ENTRY]");
+  throw new Error("Usage: bun build.mjs CHECKOUT OUTPUT [ENTRY]");
 process.chdir(checkout);
 await build({
   configFile: resolve(checkout, "vite.config.ts"),

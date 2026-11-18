@@ -12,7 +12,6 @@ import {
 import { createFontkitEngine } from "@legir/pdfium/fontkit";
 import { DocumentSession } from "@legir/pdf-core";
 import { FieldType } from "@legir/pdf-model";
-import { PDFWorkerService } from "@legir/pdf-renderer";
 
 // Installing the SDK, including its optional adapter, must not install a font
 // library. A consumer can supply a completely independent engine implementation.
@@ -66,16 +65,22 @@ for (const invalid of [undefined, -1, 3, 0.5, NaN]) {
 }
 assert.throws(() => toPdfTextAlignment("middle"), /alignment/);
 assert.equal(typeof globalThis.window, "undefined");
-assert.equal(typeof globalThis.Worker, "undefined");
+// Exercise a headless host even though Bun supplies a global Worker.
+delete globalThis.Worker;
+const { PDFWorkerService } = await import("@legir/pdf-renderer");
 for (const specifier of [
   "@legir/pdf-core/engine/documentSession",
   "@legir/pdf-core/parsers/AnnotationParsers",
   "@legir/pdf-core/workerProtocol",
   "@legir/pdf-renderer/documentOwners",
 ]) {
-  await assert.rejects(import(specifier), {
-    code: "ERR_PACKAGE_PATH_NOT_EXPORTED",
-  });
+  assert.throws(
+    () => import.meta.resolve(specifier),
+    (error) =>
+      ["ERR_MODULE_NOT_FOUND", "ERR_PACKAGE_PATH_NOT_EXPORTED"].includes(
+        error.code,
+      ),
+  );
 }
 assert.equal("loadPDFInternal" in (await import("@legir/pdf-core")), false);
 const stamp = await import("@legir/pdf-model/stampImage");

@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node prepare-assets.mjs && vite",
-    "build": "node prepare-assets.mjs && tsc --noEmit && vite build"
+    "dev": "bun prepare-assets.mjs && bun --bun vite",
+    "build": "bun prepare-assets.mjs && bun --bun tsc --noEmit && bun --bun vite build"
   },
   "dependencies": {
     "@legir/pdf-core": "latest",

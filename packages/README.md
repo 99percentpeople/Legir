@@ -8,8 +8,6 @@ The four libraries are published independently from desktop releases:
 
 ```sh
 bun add @legir/pdf-core
-# or
-npm install @legir/pdf-core
 ```
 
 Internal library dependencies use the same npm release and the same version.
@@ -37,7 +35,7 @@ It creates no GitHub Release assets and does not affect desktop installer releas
 To check local tarballs against npm without publishing, run:
 
 ```sh
-node scripts/publish-npm-libraries.mjs /path/to/release-assets --check
+bun scripts/publish-npm-libraries.mjs /path/to/release-assets --check
 ```
 
 ## Upgrading from 0.3.1 to 0.4.0
@@ -120,22 +118,24 @@ Library functional tests live in each package's `tests/` directory. The root
 `bun run test` runs the application project plus all four library projects.
 After building packages, run one independently with
 `bun run --cwd packages/pdf-core test` (substitute any library name), or select
-it from the root with `bun x vitest run --project pdf-core`. Application-host
+it from the root with `bun x --bun vitest run --project pdf-core`. Application-host
 integration tests remain under the root `tests/`; release/packing/consumer
 checks also stay there because they protect the repository's publishing toolchain.
 Test fixture versions are synthetic and never need changing when bumping packages.
 
-`bun run dev` initially builds declarations, then Vite resolves the three new
-workspace packages to their source files for HMR. Production builds and tests
-use the compiled package exports. Each new package build removes its own `dist`
-before emitting, so moved/deleted source modules cannot survive in a tarball.
+`bun run dev` verifies the pinned PDFium WASM artifacts and starts Vite directly.
+Vite serves all four libraries' TypeScript entry points from source for HMR,
+including on a fresh checkout. Run `bun run build:packages` when you need
+compiled declarations. Production builds and tests use the compiled package
+exports. The model, core and renderer builds clear their own `dist` before
+emitting so removed modules stay out of their tarballs.
 
 `check:boundaries` checks all four source trees for reversed layer dependencies,
 undeclared imports, application aliases and bundler configuration. It runs in
 both lint and the main test command.
 
 `test:consumer` builds and packs the four packages, installs them in a temporary
-directory outside this repository, and runs a plain Node consumer. It checks
+directory outside this repository, and runs a Bun consumer. It checks
 AcroForm import/fill/export/flatten, identical editable/flattened page pixels,
 transaction rollback, explicit cleanup, private-path rejection and lazy renderer
 import. It also typechecks/builds the standalone browser example. It does not

@@ -4,7 +4,7 @@ Reusable browser PDF worker transport and rendering runtime. The package has no
 React, Zustand, Tauri or Vite imports and creates no default client or worker on
 import. The host supplies the worker constructor and optional system-font reader.
 
-Install with `bun add @legir/pdf-renderer` or `npm install @legir/pdf-renderer`.
+Install with `bun add @legir/pdf-renderer`.
 
 ```ts
 import { PDFWorkerService } from "@legir/pdf-renderer";

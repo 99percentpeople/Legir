@@ -14,6 +14,7 @@ on:
       - "scripts/check-www-changes.mjs"
       - "package.json"
       - "bun.lock"
+      - "bunfig.toml"
       - "tsconfig.json"
       - ".github/workflows/www-build.yml"
   pull_request:
@@ -27,6 +28,7 @@ on:
       - "scripts/check-www-changes.mjs"
       - "package.json"
       - "bun.lock"
+      - "bunfig.toml"
       - "tsconfig.json"
       - ".github/workflows/www-build.yml"
 
@@ -46,6 +48,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.2"
       - name: Check website and shared inputs before installing dependencies
         id: scope
         env:
@@ -56,7 +61,7 @@ jobs:
           if [ "$FORCE_BUILD" = "true" ]; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           else
-            echo "build=$(node scripts/check-www-changes.mjs)" >> "$GITHUB_OUTPUT"
+            echo "build=$(bun scripts/check-www-changes.mjs)" >> "$GITHUB_OUTPUT"
           fi
 
   build:
@@ -70,9 +75,6 @@ jobs:
         dependencies: [clean, cached-isolated]
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.2"
@@ -97,5 +99,5 @@ jobs:
       - name: Install website dependencies
         working-directory: www
         run: |
-          node -e "require('node:child_process').execSync(require('./vercel.json').installCommand, { stdio: 'inherit' })"
+          bun -e "require('node:child_process').execSync(require('./vercel.json').installCommand, { stdio: 'inherit' })"
       - run: bun run build:www

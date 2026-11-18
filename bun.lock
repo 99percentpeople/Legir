@@ -181,6 +181,9 @@
       },
     },
   },
+  "patchedDependencies": {
+    "jsdom@31.0.0": "patches/jsdom@31.0.0.patch",
+  },
   "overrides": {
     "dompurify": "3.4.17",
   },

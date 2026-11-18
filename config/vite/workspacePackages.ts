@@ -10,6 +10,7 @@ const root = path.resolve(
 /** HMR follows the same explicit public export map as production. Aliases must
  * not make unexported implementation paths available only in development. */
 export const workspacePackageAliases = [
+  "pdfium",
   "pdf-model",
   "pdf-core",
   "pdf-renderer",
@@ -19,9 +20,11 @@ export const workspacePackageAliases = [
     readFileSync(path.join(base, "package.json"), "utf8"),
   ) as {
     name: string;
-    exports: Record<string, { import: string }>;
+    exports: Record<string, string | { import: string }>;
   };
-  return Object.entries(manifest.exports).map(([subpath, entry]) => {
+  return Object.entries(manifest.exports).flatMap(([subpath, entry]) => {
+    // Static assets such as pdfium/wasm/* resolve through the package itself.
+    if (typeof entry === "string") return [];
     const specifier = manifest.name + (subpath === "." ? "" : subpath.slice(1));
     const source = entry.import
       .replace(/^\.\/dist\//, "src/")

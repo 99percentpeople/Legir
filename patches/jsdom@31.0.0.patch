@@ -1,0 +1,15 @@
+diff --git a/lib/jsdom/browser/Window.js b/lib/jsdom/browser/Window.js
+index 51b23acc2cbcc5d0972c2d0a320ab0b86d0cdf0a..fe5786028674fc2e11e03e33fcda444d93d24e76 100644
+--- a/lib/jsdom/browser/Window.js
++++ b/lib/jsdom/browser/Window.js
+@@ -120,6 +120,10 @@ exports.createWindow = (options) => {
+ 
+   // Now that the prototype chain is fully set up, call the superclass setup.
+   EventTarget.setup(window, window);
++  // Bun exposes a distinct VM global proxy. Both identities share one EventTarget.
++  if (window._globalProxy !== window) {
++    idlUtils.registerWrapper(window._globalProxy, idlUtils.implForWrapper(window), EventTarget.interfaceDescriptor);
++  }
+ 
+   installOwnProperties(window, options);
+   installEventHandlers(window);

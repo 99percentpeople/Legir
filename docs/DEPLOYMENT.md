@@ -12,7 +12,7 @@ PDF 库继续使用独立的 `pdf-libs-v*` tag 和版本，不随应用版本一
 
 ## Vercel 项目配置
 
-三个项目连接同一仓库，Production Branch 均为 `main`，Node.js 24。
+三个项目连接同一仓库，Production Branch 均为 `main`，仓库的安装和构建命令使用 Bun。
 
 1. **`www-legir`**：Root Directory 为 `www`，开启 Include source files outside
    of the Root Directory。绑定 `www.legir.app`，不设置到 App 的重定向。

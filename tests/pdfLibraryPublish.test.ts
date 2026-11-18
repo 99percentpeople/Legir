@@ -78,7 +78,11 @@ describe("npm publish preflight", () => {
     const calls = vi.mocked(execFileSync).mock.calls;
     expect(calls).toHaveLength(4);
     for (const [index, name] of names.entries()) {
+      expect(calls[index][0]).toBe("bun");
       expect(calls[index][1]).toEqual([
+        "x",
+        "--bun",
+        "npm@11.11.1",
         "publish",
         path.join(directory, `legir-${name}-${fixtureVersion}.tgz`),
         "--access",
@@ -142,7 +146,7 @@ describe("npm publish preflight", () => {
     );
     await publishNpmLibraries(directory);
     expect(execFileSync).toHaveBeenCalledTimes(3);
-    expect(vi.mocked(execFileSync).mock.calls[0][1]?.[1]).toContain("pdfium");
+    expect(vi.mocked(execFileSync).mock.calls[0][1]?.[4]).toContain("pdfium");
   });
 
   it("fails before any publication when a later package has different published bytes", async () => {

@@ -13,7 +13,7 @@ import { setTimeout as delay } from "node:timers/promises";
 const [distArg, fixture] = process.argv.slice(2);
 if (!distArg || !fixture || !process.env.LEGIR_BROWSER_BIN)
   throw new Error(
-    "Usage: LEGIR_BROWSER_BIN=chromium node browser-consumer-smoke.mjs DIST PDF",
+    "Usage: LEGIR_BROWSER_BIN=chromium bun browser-consumer-smoke.mjs DIST PDF",
   );
 const dist = path.resolve(distArg);
 const server = createServer((request, response) => {

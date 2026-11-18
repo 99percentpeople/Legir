@@ -93,11 +93,11 @@ There is no need to build the web application separately first. The desktop fron
 
 ### Linuxbrew linker conflicts
 
-On a Linux machine with Homebrew's `ld` ahead of the system linker, the final link can mix system GTK/WebKit with incompatible Homebrew libraries. This was observed on the current development machine. Keep the current Node/Bun/Rust executables, but put the system tool directories before Homebrew for this build only:
+On a Linux machine with Homebrew's `ld` ahead of the system linker, the final link can mix system GTK/WebKit with incompatible Homebrew libraries. This was observed on the current development machine. Keep the current Bun and Rust executables, but put the system tool directories before Homebrew for this build only:
 
 ```bash
-NODE_BIN_DIR="$(dirname "$(command -v node)")"
-PATH="$HOME/.cargo/bin:$HOME/.bun/bin:$NODE_BIN_DIR:/usr/bin:/bin:$PATH" \
+BUN_BIN_DIR="$(dirname "$(command -v bun)")"
+PATH="$HOME/.cargo/bin:$BUN_BIN_DIR:/usr/bin:/bin:$PATH" \
   bun run build:app --bundles deb --ci -- --locked
 ```
 

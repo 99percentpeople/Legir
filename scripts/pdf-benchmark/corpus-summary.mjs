@@ -2,7 +2,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 const [input, output] = process.argv.slice(2);
 if (!input || !output)
-  throw new Error("Usage: node corpus-summary.mjs RESULTS_JSON OUTPUT_JSON");
+  throw new Error("Usage: bun corpus-summary.mjs RESULTS_JSON OUTPUT_JSON");
 const records = JSON.parse(await readFile(input, "utf8"));
 const median = (values) => {
   const sorted = values.filter(Number.isFinite).sort((a, b) => a - b);

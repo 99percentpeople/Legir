@@ -4,7 +4,7 @@ PDF import/export policies and transactional document sessions, extracted from
 Legir. Depends on `@legir/pdfium` and `@legir/pdf-model`, not on any font library,
 React, Zustand, Tauri, the application event bus or Vite.
 
-Install with `bun add @legir/pdf-core` or `npm install @legir/pdf-core`.
+Install with `bun add @legir/pdf-core`.
 
 ## Headless Node example
 
@@ -64,7 +64,7 @@ configurePdfHost({
 });
 ```
 
-Install upstream `fontkit` in the consuming application (`npm install fontkit@3.0.0`)
+Install upstream `fontkit` in the consuming application (`bun add fontkit@3.0.0`)
 when using this optional adapter. The SDK does not install or import it. Other
 engines can implement `FontEngine` directly. Font bytes still come from
 `customFont`, `readFontAsset` or the system-font provider; loading the engine does

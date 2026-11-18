@@ -8,7 +8,7 @@ const exec = promisify(execFile);
 const [manifestPath, recordsPath, output] = process.argv.slice(2);
 if (!output)
   throw new Error(
-    "Usage: node content-syntax.mjs MANIFEST RESULTS_JSON OUTPUT",
+    "Usage: bun content-syntax.mjs MANIFEST RESULTS_JSON OUTPUT",
   );
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 const records = JSON.parse(await readFile(recordsPath, "utf8"));

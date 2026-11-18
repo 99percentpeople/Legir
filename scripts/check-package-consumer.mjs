@@ -98,7 +98,7 @@ try {
     path.join(root, "scripts/pdf-consumer-smoke.mjs"),
     path.join(consumer, "smoke.mjs"),
   );
-  // The script lives outside the repository. Node cannot resolve its imports
+  // The script lives outside the repository. Bun cannot resolve its imports
   // via Legir's workspace links, source aliases, Vite or test configuration.
   execFileSync(process.execPath, ["smoke.mjs"], {
     cwd: consumer,
@@ -106,7 +106,7 @@ try {
     timeout: 60_000,
   });
   console.log(
-    "Packed-package consumer passed (plain Node, outside the repository).",
+    "Packed-package consumer passed (Bun, outside the repository).",
   );
   // The same standalone example ships in the repository and is built using
   // ONLY the tarballs installed above, with no source aliases or workspace links.

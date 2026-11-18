@@ -8,7 +8,7 @@ import * as fontkit from "fontkit";
 import { createFontkitEngine } from "@legir/pdfium/fontkit";
 const [output, historicalModule] = process.argv.slice(2);
 if (!output)
-  throw new Error("Usage: node authoring-audit.mjs OUTPUT [AUTHORING_MODULE]");
+  throw new Error("Usage: bun authoring-audit.mjs OUTPUT [AUTHORING_MODULE]");
 const api = await import(
   historicalModule
     ? pathToFileURL(resolve(historicalModule)).href
