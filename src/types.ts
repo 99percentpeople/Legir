@@ -226,6 +226,7 @@ export interface DocumentState {
   previousEditorMode: "annotation" | "form";
   fields: FormField[];
   annotations: Annotation[];
+  attachmentDraft: import("@legir/pdf-model").PdfAttachmentDraft[] | null;
   preservedSourceAnnotations: PreservedSourceAnnotationRef[];
   outline: PDFOutlineItem[];
   documentLoadState: PdfDocumentLoadState;
@@ -297,6 +298,7 @@ export type SavedDocumentRevision = Pick<
   | "annotations"
   | "metadata"
   | "outline"
+  | "attachmentDraft"
   | "preservedSourceAnnotations"
   | "exportPassword"
   | "pdfOwnerPassword"
@@ -346,7 +348,16 @@ export interface EditorPreferencesState {
   pageTranslateOptions: PageTranslateOptions;
 }
 
-export type SidebarTab = "thumbnails" | "outline" | "fields" | "annotations";
+const SIDEBAR_TABS = [
+  "thumbnails",
+  "outline",
+  "fields",
+  "annotations",
+  "attachments",
+] as const;
+export type SidebarTab = (typeof SIDEBAR_TABS)[number];
+export const isSidebarTab = (value: string): value is SidebarTab =>
+  SIDEBAR_TABS.some((tab) => tab === value);
 export type RightPanelTab =
   "document" | "properties" | "ai_chat" | "page_translate";
 

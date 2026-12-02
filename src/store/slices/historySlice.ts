@@ -14,6 +14,7 @@ export const captureHistorySnapshot = (
 ): HistorySnapshot => ({
   fields: state.fields,
   annotations: state.annotations,
+  attachmentDraft: state.attachmentDraft,
   metadata: state.metadata,
   exportPassword: state.exportPassword,
   dirtyPermissionScopes: state.dirtyPermissionScopes,
@@ -59,6 +60,7 @@ export const createHistorySlice: EditorStoreSlice<
     );
     const restored = {
       ...snapshot,
+      attachmentDraft: snapshot.attachmentDraft ?? null,
       pages,
       pageSources: snapshot.pageSources ?? state.pageSources,
       outline: snapshot.outline ?? state.outline,

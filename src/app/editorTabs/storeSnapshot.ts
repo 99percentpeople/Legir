@@ -96,6 +96,7 @@ export const createEditorTabSnapshotFromState = (options: {
     previousEditorMode: state.previousEditorMode,
     fields: createShallowArrayCopy(state.fields),
     annotations: createShallowArrayCopy(state.annotations),
+    attachmentDraft: state.attachmentDraft,
     preservedSourceAnnotations: createShallowArrayCopy(
       state.preservedSourceAnnotations,
     ),

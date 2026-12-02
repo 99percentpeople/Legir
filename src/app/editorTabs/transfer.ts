@@ -79,6 +79,14 @@ const cloneEditorTabSnapshotForTransfer = (
     );
   return {
     ...snapshot,
+    attachmentDraft: snapshot.attachmentDraft ?? null,
+    savedDocumentRevision: snapshot.savedDocumentRevision
+      ? {
+          ...snapshot.savedDocumentRevision,
+          attachmentDraft:
+            snapshot.savedDocumentRevision.attachmentDraft ?? null,
+        }
+      : null,
     pdfFile: null,
     pdfBytes: snapshot.pdfBytes ? new Uint8Array(snapshot.pdfBytes) : null,
     metadata: {

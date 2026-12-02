@@ -46,6 +46,7 @@ export const documentKeys = [
   "previousEditorMode",
   "fields",
   "annotations",
+  "attachmentDraft",
   "preservedSourceAnnotations",
   "outline",
   "documentLoadState",

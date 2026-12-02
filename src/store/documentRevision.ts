@@ -9,6 +9,7 @@ export const captureDocumentRevision = (
   pageSources: state.pageSources,
   fields: state.fields,
   annotations: state.annotations,
+  attachmentDraft: state.attachmentDraft,
   metadata: state.metadata,
   outline: state.outline,
   preservedSourceAnnotations: state.preservedSourceAnnotations,

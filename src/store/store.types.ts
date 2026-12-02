@@ -59,6 +59,10 @@ export type EditorToolStyles = {
 };
 
 export interface EditorActions {
+  editAttachments: (
+    source: import("@legir/pdf-model").PdfAttachmentInfo[],
+    edit: import("./slices/attachmentSlice").AttachmentEdit,
+  ) => void;
   pasteControl: (
     clipboard: ControlClipboardPayload,
     target?: ControlPasteTarget,

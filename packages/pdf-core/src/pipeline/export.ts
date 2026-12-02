@@ -1,3 +1,5 @@
+import { getNativePermissions } from "../engine/pageContent.js";
+import { applyAttachmentDraft } from "./attachments.js";
 import { FieldType } from "@legir/pdf-model";
 import { planFieldTypeReplacements } from "../lib/form-field-types.js";
 import {
@@ -42,6 +44,7 @@ import {
   PDFPage,
 } from "@legir/pdfium/authoring";
 import {
+  PdfPermissionDeniedError,
   getEffectivePdfPermissions,
   getPdfPermissionPolicy,
 } from "@legir/pdf-model/pdfPermissions";
@@ -49,6 +52,7 @@ import {
   FormField,
   PDFDocumentPermissions,
   PDFMetadata,
+  PdfAttachmentDraft,
   Annotation,
   AnnotationReply,
   PreservedSourceAnnotationRef,
@@ -176,6 +180,7 @@ export const exportPDF = async (
   customFont?: { bytes?: Uint8Array; name?: string },
   options?: {
     editingDocument?: PDFDocument;
+    attachmentDraft?: PdfAttachmentDraft[] | null;
     signal?: AbortSignal;
     writeChunk?: (bytes: Uint8Array) => void | Promise<void>;
     writeBlob?: (chunk: Blob) => void;
@@ -318,19 +323,27 @@ export const exportPDF = async (
     const sourcePermissions =
       options?.sourceDocumentPermissions ??
       metadata?.documentPermissions ??
-      null;
+      (options?.attachmentDraft && pdfDoc.nativeView
+        ? getNativePermissions(pdfDoc.nativeView.native)
+        : null);
     const preserveOwnerRestrictions =
       options?.preserveOwnerRestrictions !== false;
     const permissionPolicy =
       options?.permissionPolicy ?? getPdfPermissionPolicy();
-    const canUpdateDocumentMetadata =
+    const canModifyDocumentContents =
       permissionPolicy.ignorePdfPermissions ||
       getEffectivePdfPermissions(
         metadata?.documentPermissions ?? sourcePermissions,
       ).canModifyContents;
 
+    if (options?.attachmentDraft) {
+      if (!canModifyDocumentContents)
+        throw new PdfPermissionDeniedError("edit_attachments");
+      await applyAttachmentDraft(pdfDoc, options.attachmentDraft, checkpoint);
+    }
+
     // Metadata update
-    if (metadata && canUpdateDocumentMetadata) {
+    if (metadata && canModifyDocumentContents) {
       if (metadata.title !== undefined) pdfDoc.setTitle(metadata.title);
       if (metadata.author !== undefined) pdfDoc.setAuthor(metadata.author);
       if (metadata.subject !== undefined) pdfDoc.setSubject(metadata.subject);

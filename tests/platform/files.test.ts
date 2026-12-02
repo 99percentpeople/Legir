@@ -1,9 +1,31 @@
 // @vitest-environment node
 import { Buffer } from "node:buffer";
 import { expect, it, vi } from "vitest";
-import { writeToSaveTarget } from "@/services/platform/files";
+import { saveFileAs, writeToSaveTarget } from "@/services/platform/files";
 const fs = vi.hoisted(() => ({ open: vi.fn(), writeFile: vi.fn() }));
 vi.mock("@tauri-apps/plugin-fs", () => fs);
+const dialog = vi.hoisted(() => ({ save: vi.fn() }));
+vi.mock("@tauri-apps/plugin-dialog", () => dialog);
+
+it("reads an attachment only after choosing a desktop destination", async () => {
+  vi.stubGlobal("isTauri", true);
+  try {
+    const bytes = Uint8Array.of(0, 255);
+    const read = vi.fn(async () => bytes);
+    dialog.save
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce("/chosen.bin");
+    const options = { suggestedName: "attachment.bin", bytes: read };
+    expect(await saveFileAs(options)).toBe(false);
+    expect(read).not.toHaveBeenCalled();
+    expect(await saveFileAs(options)).toBe(true);
+    expect(read).toHaveBeenCalledOnce();
+    expect(fs.writeFile).toHaveBeenLastCalledWith("/chosen.bin", bytes);
+  } finally {
+    vi.unstubAllGlobals();
+    fs.writeFile.mockClear();
+  }
+});
 
 it("writes desktop Blobs in bounded chunks, including partial writes", async () => {
   const parts: Uint8Array[] = [];

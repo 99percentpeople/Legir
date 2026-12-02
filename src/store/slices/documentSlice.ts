@@ -31,6 +31,7 @@ export const createDocumentSlice: EditorStoreSlice<
     );
     set({
       ...data,
+      attachmentDraft: null,
       metadata: {
         ...data.metadata,
         documentPermissions: data.documentPermissions,
@@ -233,6 +234,7 @@ export const createDocumentSlice: EditorStoreSlice<
       pagePreviewImages: initialState.pagePreviewImages,
       fields: initialState.fields,
       annotations: initialState.annotations,
+      attachmentDraft: null,
       preservedSourceAnnotations: initialState.preservedSourceAnnotations,
       outline: initialState.outline,
       documentLoadState: initialState.documentLoadState,

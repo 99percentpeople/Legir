@@ -1082,6 +1082,8 @@ const handleQueuedTask = async (data: WorkerRequest | null) => {
         }
         break;
       }
+      case "listAttachments":
+      case "readAttachment":
       case "inspectDocument":
       case "parseDocument":
       case "exportDocument":
@@ -1097,7 +1099,15 @@ const handleQueuedTask = async (data: WorkerRequest | null) => {
         try {
           if (data.type === "inspectDocument")
             result = { payload: await currentSession.inspect() };
-          else if (data.type === "documentStats")
+          else if (data.type === "listAttachments")
+            result = { payload: currentSession.listAttachments() };
+          else if (data.type === "readAttachment") {
+            const bytes = currentSession.readAttachment(data.attachmentId);
+            result = {
+              payload: bytes,
+              transfer: [bytes.buffer as ArrayBuffer],
+            };
+          } else if (data.type === "documentStats")
             result = {
               payload: {
                 ...session!.stats(),
@@ -1314,6 +1324,8 @@ self.onmessage = async (e: MessageEvent<WorkerRequest | FontHostResponse>) => {
     case "addBlankSource":
     case "commitImport":
     case "contentOperation":
+    case "listAttachments":
+    case "readAttachment":
     case "inspectDocument":
     case "parseDocument":
     case "exportDocument":

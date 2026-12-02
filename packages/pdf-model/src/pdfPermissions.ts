@@ -114,6 +114,8 @@ export type PdfPermissionOperation =
   | "delete_annotation"
   | "edit_form_structure"
   | "fill_form_value"
+  | "edit_attachments"
+  | "extract_attachment"
   | "edit_document_metadata"
   | "copy_text"
   | "extract_text"
@@ -152,10 +154,12 @@ export const canPerformPdfPermissionOperation = (
       return canModifyPdfAnnotations(permissions);
     case "edit_page_geometry":
     case "edit_form_structure":
+    case "edit_attachments":
     case "edit_document_metadata":
       return canModifyPdfContents(permissions);
     case "fill_form_value":
       return canModifyPdfContents(permissions) || canFillPdfForms(permissions);
+    case "extract_attachment":
     case "copy_text":
     case "extract_text":
       return (

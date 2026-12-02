@@ -250,6 +250,7 @@ export const initialState: EditorState = {
   pagePreviewImages: {},
   fields: [],
   annotations: [],
+  attachmentDraft: null,
   preservedSourceAnnotations: [],
   outline: [],
   documentLoadState: "ready",

@@ -29,6 +29,7 @@ export type EditorTabSnapshot = Pick<
   | "previousEditorMode"
   | "fields"
   | "annotations"
+  | "attachmentDraft"
   | "preservedSourceAnnotations"
   | "outline"
   | "documentLoadState"
@@ -82,9 +83,7 @@ export interface EditorMergeWindowTarget {
 }
 
 export type EditorTabDropIntent =
-  | "reorder"
-  | "merge-to-window"
-  | "detach-to-new-window";
+  "reorder" | "merge-to-window" | "detach-to-new-window";
 
 export interface EditorTabDropTarget {
   intent: EditorTabDropIntent;

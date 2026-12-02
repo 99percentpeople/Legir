@@ -1,3 +1,4 @@
+import { isSidebarTab } from "@/types";
 import { useContext } from "react";
 import { EditorViewContext } from "./editorViewContext";
 import type { EditorView } from "./editorView";
@@ -69,11 +70,7 @@ export const createWorkspaceStore = (persistent = true) => {
                 typeof sidebar.open === "boolean"
                   ? sidebar.open
                   : current.layout.sidebar.open,
-              tab: (
-                ["thumbnails", "outline", "fields", "annotations"] as const
-              ).includes(sidebar.tab)
-                ? sidebar.tab
-                : "thumbnails",
+              tab: isSidebarTab(sidebar.tab) ? sidebar.tab : "thumbnails",
               width:
                 Number.isFinite(sidebar.width) && sidebar.width > 0
                   ? sidebar.width

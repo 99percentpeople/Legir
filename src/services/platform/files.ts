@@ -259,45 +259,27 @@ export const openFiles = async (options: {
 
 export const saveFileAs = async (options: {
   suggestedName: string;
-  bytes: Uint8Array;
+  bytes: Uint8Array | (() => Promise<Uint8Array>);
   filters?: FilePickerFilter[];
   mimeType?: string;
 }): Promise<boolean> => {
-  if (isDesktopApp()) {
-    const [{ save }, { writeFile }] = await Promise.all([
-      import("@tauri-apps/plugin-dialog"),
-      import("@tauri-apps/plugin-fs"),
-    ]);
-    const filePath = await save({
-      defaultPath: options.suggestedName,
-      filters: options.filters,
-    });
-
-    if (!filePath) return false;
-
-    await writeFile(filePath, options.bytes);
-    return true;
-  }
-
-  if (canUseWindowPicker("showSaveFilePicker")) {
+  const read = () =>
+    typeof options.bytes === "function" ? options.bytes() : options.bytes;
+  if (canSaveWithPicker()) {
     try {
-      const handle = await window.showSaveFilePicker({
-        suggestedName: options.suggestedName,
-        types: toWindowPickerTypes(options.filters),
-      });
-      const writable = await handle.createWritable();
-      await writable.write(toByteChunk(options.bytes));
-      await writable.close();
+      // Open the picker during the user gesture, before decoding an attachment.
+      const target = await pickSaveTarget(options);
+      if (!target) return false;
+      await writeToSaveTarget(target, await read());
       return true;
-    } catch (error: unknown) {
+    } catch (error) {
       if (
         typeof error === "object" &&
         error !== null &&
         "name" in error &&
         error.name === "AbortError"
-      ) {
+      )
         return false;
-      }
       throw error;
     }
   }
@@ -311,7 +293,7 @@ export const saveFileAs = async (options: {
     (options.filters && options.filters.length > 0
       ? guessMimeType(options.filters[0].extensions)
       : "application/octet-stream");
-  const blob = new Blob([toByteChunk(options.bytes)], {
+  const blob = new Blob([toByteChunk(await read())], {
     type: fallbackMimeType,
   });
   const url = URL.createObjectURL(blob);

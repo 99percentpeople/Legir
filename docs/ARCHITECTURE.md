@@ -377,6 +377,14 @@ XFA retains its source policy; print disables regeneration. This inspection borr
 the existing document, never decodes appearance streams and uses cancellable
 checkpoints rather than reopening the PDF.
 
+The Attachments sidebar lists document-level embedded file metadata from the owning
+worker and reads an individual stream when the user saves that attachment. The
+document store keeps an attachment draft alongside its undo history and tab
+transfer snapshot. Only new and replaced entries carry bytes. Each PDF export
+reconciles this draft with the original name tree inside the export transaction.
+Removing an entry unlists it. Page attachment annotations and associated-file
+references can still refer to the same embedded file.
+
 Hydration, thumbnail overlays and export use native journal transactions. The
 UI/history models describe draft edits; success, failure and cancellation all
 restore the immutable native source state after a job. Thumbnails draw a

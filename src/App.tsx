@@ -1781,6 +1781,7 @@ const App: React.FC = () => {
             snapshot.options.removeTextUnderFlattenedFreetext,
           imageCompression: snapshot.options.imageCompression,
           preservedSourceAnnotations: snapshot.preservedSourceAnnotations,
+          attachmentDraft: snapshot.attachmentDraft,
           flattenFormFields: options?.flattenFormFields,
           includePreview: options?.includePreview,
           syncFormFields: true,

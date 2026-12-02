@@ -341,7 +341,22 @@ export interface PageSource {
   filename: string;
 }
 
+export interface PdfAttachmentInfo {
+  id: string;
+  name: string;
+  description?: string;
+  mimeType?: string;
+  size?: number;
+  embedded: boolean;
+}
+
+/** Existing entries keep their opaque PDF ids. Only new or replaced
+ * contents travel with the draft, shared by undo snapshots. */
+export type PdfAttachmentDraft = PdfAttachmentInfo &
+  ({ added?: false; bytes?: Uint8Array } | { added: true; bytes: Uint8Array });
+
 export interface HistorySnapshot {
+  attachmentDraft?: PdfAttachmentDraft[] | null;
   pages?: PageData[];
   pageSources?: Record<string, PageSource>;
   preservedSourceAnnotations?: PreservedSourceAnnotationRef[];

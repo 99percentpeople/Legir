@@ -1,3 +1,4 @@
+import { createAttachmentSlice } from "./slices/attachmentSlice";
 import { createPageEditingSlice } from "./slices/pageEditingSlice";
 import {
   createAppStateSlice,
@@ -27,6 +28,7 @@ export const createEditorActions = (
   ...createSettingsSlice(set, get),
   ...createRuntimeSlice(set, get),
   ...createHistorySlice(set, get),
+  ...createAttachmentSlice(set, get),
   ...createPageEditingSlice(set, get),
   ...createPageTranslateSlice(set, get),
 });

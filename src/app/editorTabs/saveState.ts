@@ -13,6 +13,7 @@ export const isSavedDocumentRevision = (
   current.pageSources === saved.pageSources &&
   current.fields === saved.fields &&
   current.annotations === saved.annotations &&
+  current.attachmentDraft === saved.attachmentDraft &&
   current.outline === saved.outline &&
   current.preservedSourceAnnotations === saved.preservedSourceAnnotations &&
   current.metadata === saved.metadata &&

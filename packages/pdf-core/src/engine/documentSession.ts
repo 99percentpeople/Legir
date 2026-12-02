@@ -295,6 +295,24 @@ export class DocumentSession {
     }
   }
 
+  listAttachments() {
+    const view = this.view(this.primaryId);
+    try {
+      return view.getAttachments().list();
+    } finally {
+      disposeEditingDocument(view);
+    }
+  }
+
+  readAttachment(id: string) {
+    const view = this.view(this.primaryId);
+    try {
+      return view.getAttachments().read(id);
+    } finally {
+      disposeEditingDocument(view);
+    }
+  }
+
   async inspect() {
     const source = this.getSource();
     const pages = source.pages.map((_, pageIndex) => {

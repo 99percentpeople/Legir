@@ -41,6 +41,11 @@ export type DocumentCommands = {
     input: { request: PdfEngineRequest };
     output: Extract<PdfEngineResponse, { ok: true }>["result"];
   };
+  listAttachments: {
+    input: object;
+    output: import("@legir/pdf-model").PdfAttachmentInfo[];
+  };
+  readAttachment: { input: { attachmentId: string }; output: Uint8Array };
   inspectDocument: {
     input: { docId?: string };
     output: Pick<LoadedPdfDocument, "pages" | "metadata">;

@@ -1,13 +1,22 @@
+import { isSidebarTab } from "@/types";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { usePreferencesStore } from "@/store/preferencesStore";
 import React from "react";
-import { X, Layers, List, LayoutGrid, StickyNote } from "lucide-react";
+import {
+  X,
+  Layers,
+  List,
+  LayoutGrid,
+  StickyNote,
+  Paperclip,
+} from "lucide-react";
 import { cn } from "@/utils/cn";
 import {
   LEFT_SIDEBAR_MAX_WIDTH_PX,
   LEFT_SIDEBAR_MIN_WIDTH_PX,
 } from "@/constants";
 import { useResizableSidePanel } from "@/hooks/useResizableSidePanel";
+import AttachmentsPanel from "./AttachmentsPanel";
 import FieldTreePanel from "./FieldTreePanel";
 import AnnotationsPanel from "./AnnotationsPanel";
 import DocumentOutlinePanel from "./OutlinePanel";
@@ -121,13 +130,7 @@ const Sidebar: React.FC = () => {
   const currentTab = activeTab;
   const handleTabChange = (val: string) => {
     search.dismissPdfSearch();
-    if (
-      val === "thumbnails" ||
-      val === "outline" ||
-      val === "fields" ||
-      val === "annotations"
-    )
-      setUiState({ sidebarTab: val });
+    if (isSidebarTab(val)) setUiState({ sidebarTab: val });
   };
 
   if (!isOpen) {
@@ -176,7 +179,7 @@ const Sidebar: React.FC = () => {
               onNext={search.handleSelectNextPdfSearchResult}
             />
           ) : (
-            <TabsList className="flex h-8 flex-1 justify-end">
+            <TabsList className="flex h-8 min-w-0 flex-1 justify-end [&>button]:min-w-0">
               <TabsTrigger
                 value="thumbnails"
                 className="data-[state=active]:bg-muted h-full w-9 p-0 text-xs"
@@ -204,6 +207,14 @@ const Sidebar: React.FC = () => {
                 title={t("sidebar.annotations")}
               >
                 <StickyNote size={16} />
+              </TabsTrigger>
+              <TabsTrigger
+                value="attachments"
+                className="data-[state=active]:bg-muted h-full w-9 p-0"
+                aria-label={t("attachments.title")}
+                title={t("attachments.title")}
+              >
+                <Paperclip size={16} />
               </TabsTrigger>
             </TabsList>
           )}
@@ -269,6 +280,12 @@ const Sidebar: React.FC = () => {
               onDeleteAnnotationReply={deleteAnnotationReply}
               selectedId={selectedId}
             />
+          </TabsContent>
+          <TabsContent
+            value="attachments"
+            className="mt-0 flex min-h-0 flex-col data-[state=inactive]:hidden"
+          >
+            <AttachmentsPanel />
           </TabsContent>
           {isSearchActive ? (
             <TabsContent
