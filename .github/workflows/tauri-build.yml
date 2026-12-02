@@ -5,7 +5,7 @@ on:
   push:
     # A version tag uses the release workflow, not a second full matrix build.
     branches: [main]
-    paths:
+    paths: &desktop-paths
       - "src/**"
       - "packages/**"
       - "src-tauri/**"
@@ -14,6 +14,7 @@ on:
       - "config/**"
       - "scripts/**"
       - "tests/**"
+      - "examples/pdf-browser/**"
       - "patches/**"
       - ".cargo/**"
       - ".gitattributes"
@@ -30,30 +31,7 @@ on:
       - "www/src/lib/app-url.ts"
       - ".github/workflows/tauri-*.yml"
   pull_request:
-    paths:
-      - "src/**"
-      - "packages/**"
-      - "src-tauri/**"
-      - "public/**"
-      - "generated-icons/**"
-      - "config/**"
-      - "scripts/**"
-      - "tests/**"
-      - "patches/**"
-      - ".cargo/**"
-      - ".gitattributes"
-      - "index.html"
-      - "package.json"
-      - "bun.lock"
-      - "bunfig.toml"
-      - "rust-toolchain.toml"
-      - "vite.config.ts"
-      - "tsconfig.json"
-      - "vitest.config.ts"
-      - "eslint.config.js"
-      - "www/src/lib/downloads.ts"
-      - "www/src/lib/app-url.ts"
-      - ".github/workflows/tauri-*.yml"
+    paths: *desktop-paths
 
 permissions:
   contents: read

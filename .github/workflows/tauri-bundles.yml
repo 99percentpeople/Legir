@@ -15,31 +15,51 @@ on:
 permissions:
   contents: read
 
-env:
-  BUN_VERSION: "1.4.2"
-
 jobs:
   validate:
     runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    outputs:
+      sha: ${{ steps.source.outputs.sha }}
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.ref }}
-      - uses: oven-sh/setup-bun@v2
+      - name: Record the validated revision
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - &setup-bun
+        uses: oven-sh/setup-bun@v2
+        id: bun
         with:
-          bun-version: ${{ env.BUN_VERSION }}
-      - uses: actions/cache@v4
+          bun-version-file: package.json
+      - &bun-cache
+        uses: actions/cache@v4
         with:
           path: ~/.bun/install/cache
-          key: ${{ runner.os }}-${{ runner.arch }}-bun-${{ env.BUN_VERSION }}-${{ hashFiles('bun.lock') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-bun-${{ steps.bun.outputs.bun-version }}-${{ hashFiles('bun.lock', 'bunfig.toml', 'patches/**') }}
           restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-bun-${{ env.BUN_VERSION }}-
-      - run: bun install --frozen-lockfile
+            ${{ runner.os }}-${{ runner.arch }}-bun-${{ steps.bun.outputs.bun-version }}-
+      - &install
+        run: bun install --frozen-lockfile
+        env:
+          HUSKY: "0"
       - run: bun run check:desktop
+      # lint builds all four packages, checks boundaries and typechecks the app and website.
       - run: bun run lint
-      - run: bun run test
-      # Root test already includes all four PDF library projects.
-      - run: bun run test:consumer
+      - name: Run application and PDF library tests
+        run: bun x --bun vitest run
+      - name: Test the built packages from an external consumer
+        run: bun scripts/check-package-consumer.mjs
+      - name: Collect the validated workspace packages
+        run: tar -cf "$RUNNER_TEMP/pdf-packages.tar" packages/*/dist
+      - uses: actions/upload-artifact@v6
+        with:
+          name: pdf-packages-${{ steps.source.outputs.sha }}
+          path: ${{ runner.temp }}/pdf-packages.tar
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
 
   build:
     needs: validate
@@ -53,32 +73,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: windows-latest
-            target: x86_64-pc-windows-msvc
-            bundles: nsis
-          - platform: ubuntu-22.04
-            target: x86_64-unknown-linux-gnu
-            bundles: deb
-          - platform: ubuntu-22.04-arm
-            target: aarch64-unknown-linux-gnu
-            bundles: deb
-          - platform: macos-15-intel
-            target: x86_64-apple-darwin
-            bundles: app,dmg
-          - platform: macos-15
-            target: aarch64-apple-darwin
-            bundles: app,dmg
+        platform: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-22.04"]' || '["ubuntu-22.04","ubuntu-22.04-arm","windows-latest","macos-15-intel","macos-15"]') }}
     runs-on: ${{ matrix.platform }}
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ inputs.ref }}
-
-      - name: Record the checked-out commit
-        id: source
-        shell: bash
-        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          ref: ${{ needs.validate.outputs.sha }}
 
       - name: Install Linux build dependencies
         if: startsWith(matrix.platform, 'ubuntu-')
@@ -88,66 +89,65 @@ jobs:
             build-essential libwebkit2gtk-4.1-dev libappindicator3-dev \
             librsvg2-dev patchelf xdg-utils libssl-dev libxdo-dev file
 
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
+      - *setup-bun
+      - *bun-cache
+      - *install
 
-      - name: Restore Bun package cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.bun/install/cache
-          key: ${{ runner.os }}-${{ runner.arch }}-bun-${{ env.BUN_VERSION }}-${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-bun-${{ env.BUN_VERSION }}-
-
-      - name: Read the pinned Rust toolchain
+      - name: Select the native target from the pinned Rust toolchain
         id: rust
         shell: bash
         run: |
-          echo "toolchain=$(bun -e 'console.log(Bun.TOML.parse(await Bun.file("rust-toolchain.toml").text()).toolchain.channel)')" >> "$GITHUB_OUTPUT"
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: ${{ steps.rust.outputs.toolchain }}
-          targets: ${{ matrix.target }}
+          rustup show active-toolchain
+          target=$(rustc --print host-tuple)
+          echo "target=${target%$'\r'}" >> "$GITHUB_OUTPUT"
 
       - name: Restore Rust build cache
         uses: swatinem/rust-cache@v2
         with:
-          shared-key: tauri-${{ inputs.release && 'release' || 'dev' }}-${{ matrix.target }}
+          shared-key: tauri-${{ inputs.release && 'release' || 'dev' }}-${{ steps.rust.outputs.target }}
           workspaces: "./src-tauri -> target"
-          cache-on-failure: true
+          cache-bin: false
 
-      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@v5
+        with:
+          name: pdf-packages-${{ needs.validate.outputs.sha }}
+          path: ${{ runner.temp }}
+      - name: Restore the validated packages
+        shell: bash
+        # Git Bash tar treats the drive letter in a Windows path as a remote host.
+        run: tar -xf - < "$RUNNER_TEMP/pdf-packages.tar"
 
       - name: Build native packages for the selected channel
         shell: bash
         env:
           RELEASE: ${{ inputs.release }}
-          TARGET: ${{ matrix.target }}
-          BUNDLES: ${{ matrix.bundles }}
+          TARGET: ${{ steps.rust.outputs.target }}
         run: |
-          if [ "$RELEASE" = "true" ]; then
-            bun run build:app --target "$TARGET" --bundles "$BUNDLES" --ci -- --locked
-          elif [[ "$TARGET" == *apple-darwin ]]; then
-            # A usable macOS portable edition needs the complete .app, not DMG.
-            bun run build:app --target "$TARGET" --bundles app --ci -- --locked
-          else
-            bun run build:app --target "$TARGET" --no-bundle --ci -- --locked
+          # Keep Tauri's platform-specific Vite environment. Validation already ran tsc.
+          config="$RUNNER_TEMP/legir-build.json"
+          echo '{"build":{"beforeBuildCommand":"bun x --bun vite build --mode tauri"}}' > "$config"
+          args=(--config "$config" --target "$TARGET" --ci)
+          if [[ "$RELEASE" != "true" ]]; then
+            if [[ "$TARGET" == *apple-darwin ]]; then
+              args+=(--bundles app)
+            else
+              args+=(--no-bundle)
+            fi
           fi
+          # Stable installer formats come from the checked-out tauri.<platform>.conf.json.
+          bun run build:app "${args[@]}" -- --locked
 
       - name: Stage installers with a flat layout
         if: inputs.release
-        run: bun scripts/desktop-release.ts stage src-tauri/target/${{ matrix.target }}/release/bundle desktop-dist
+        run: bun scripts/desktop-release.ts stage src-tauri/target/${{ steps.rust.outputs.target }}/release/bundle desktop-dist
 
       - name: Stage no-install editions (Linux ships the native executable)
-        run: bun scripts/desktop-portable.ts ${{ matrix.target }} src-tauri/target/${{ matrix.target }}/release desktop-dist
+        run: bun scripts/desktop-portable.ts ${{ steps.rust.outputs.target }} src-tauri/target/${{ steps.rust.outputs.target }}/release desktop-dist
 
       - name: Upload installers and no-install packages
         uses: actions/upload-artifact@v6
         with:
-          name: desktop-${{ inputs.release && 'release' || 'dev' }}-${{ matrix.target }}-${{ steps.source.outputs.sha }}
+          name: desktop-${{ inputs.release && 'release' || 'dev' }}-${{ steps.rust.outputs.target }}-${{ needs.validate.outputs.sha }}
           compression-level: 0
           retention-days: 14
           if-no-files-found: error

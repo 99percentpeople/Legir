@@ -1,12 +1,12 @@
 # 官网、Web App 与桌面发布
 
-| 目标         | 触发方式                                       | 发布位置                                         |
-| ------------ | ---------------------------------------------- | ------------------------------------------------ |
-| 官网         | `main` 上官网或共享输入变化                    | `www.legir.app`，Vercel 项目 `www-legir`         |
-| Web 最新版   | `main` 提交                                    | `dev.legir.app`，独立 Vercel 项目 `legir-dev`    |
-| Web 正式版   | 推送 `vX.Y.Z` tag                              | `legir.app`，Vercel 项目 `legir`                 |
-| Tauri 日常版 | `main` 或 PR 的应用/桌面相关变化，也可手动构建 | Actions 的 `desktop-dev-<target>-<sha>` 免安装包 |
-| Tauri 正式版 | 推送 `vX.Y.Z` tag                              | GitHub Release，五个平台的安装器和免安装包       |
+| 目标         | 触发方式                                              | 发布位置                                         |
+| ------------ | ----------------------------------------------------- | ------------------------------------------------ |
+| 官网         | `main` 上官网或共享输入变化                           | `www.legir.app`，Vercel 项目 `www-legir`         |
+| Web 最新版   | `main` 提交                                           | `dev.legir.app`，独立 Vercel 项目 `legir-dev`    |
+| Web 正式版   | 推送 `vX.Y.Z` tag                                     | `legir.app`，Vercel 项目 `legir`                 |
+| Tauri 日常版 | `main` 或手动构建覆盖五个目标，相关 PR 构建 Linux x64 | Actions 的 `desktop-dev-<target>-<sha>` 免安装包 |
+| Tauri 正式版 | 推送 `vX.Y.Z` tag                                     | GitHub Release，五个平台的安装器和免安装包       |
 
 PDF 库继续使用独立的 `pdf-libs-v*` tag 和版本，不随应用版本一起调整。
 
@@ -50,7 +50,7 @@ Vitest 测试。版本/tag 验证、构建或测试失败时不会部署。
 
 `scripts/check-www-changes.mjs` 不需要安装依赖。Vercel 在安装前比较上一次成功
 部署的 `VERCEL_GIT_PREVIOUS_SHA` 与当前提交；Actions 的 `changes` job
-比较本次 push/PR 的范围，只在需要时启动两个安装/构建验证任务。
+比较 `main` 推送前后的提交，或比较 PR 的合并结果与目标分支，只在需要时启动两个安装/构建验证任务。
 浅克隆缺少旧提交时会先获取该提交；首次部署或历史无法获取时，保守地执行构建。
 手动 Actions 构建总会运行。
 

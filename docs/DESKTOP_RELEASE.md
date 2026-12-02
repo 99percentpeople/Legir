@@ -105,7 +105,7 @@ This does not change the project's compiler flags or global shell configuration.
 
 ## Build and release workflows
 
-`tauri-bundles.yml` is the shared build workflow. It validates versions, runs lint/type checks and tests once, then builds five native targets. The table below describes **tagged stable releases**; daily builds produce only the no-install editions:
+`tauri-bundles.yml` is the shared build workflow. It validates versions, builds the four PDF packages once, and runs lint, type checks, the full test suite and the external package consumer. Native jobs use those package outputs from the same revision and run Vite for their target WebView. The table below describes **tagged stable releases**; daily builds produce only the no-install editions:
 
 | System  | Architecture        | Installer         | No-install edition                                    |
 | ------- | ------------------- | ----------------- | ----------------------------------------------------- |
@@ -119,7 +119,7 @@ Only one installer and one no-install edition per architecture are published. MS
 
 The Linux ARM64 job uses GitHub's public-repository ARM runner. Private repositories need an available runner with the same architecture.
 
-`tauri-build.yml` calls that workflow with `release: false` for relevant `main`/PR changes and manual builds. These daily release-mode binaries use optimization level 1, no LTO and 16 codegen units. Windows/Linux skip installer creation; macOS builds only the complete `.app` for its portable archive. Artifacts are named `desktop-dev-<target>-<sha>` and retained for 14 days. They do not overwrite stable GitHub Releases. A version tag runs only the full release workflow (`release: true`), avoiding a second native build. Marketing-only source changes do not normally trigger native builds. See [deployment channels](DEPLOYMENT.md) for the independent website, latest Web App and tag-only stable Web App.
+`tauri-build.yml` calls that workflow with `release: false` for relevant `main`/PR changes and manual builds. PRs build a Linux x64 portable executable. Pushes to `main` and manual runs build all five targets. These daily release-mode binaries use optimization level 1, no LTO and 16 codegen units. Windows/Linux skip installer creation; macOS builds only the complete `.app` for its portable archive. Artifacts are named `desktop-dev-<target>-<sha>` and retained for 14 days. They do not overwrite stable GitHub Releases. A version tag runs only the full release workflow (`release: true`), avoiding a second native build. Marketing-only source changes do not normally trigger native builds. See [deployment channels](DEPLOYMENT.md) for the independent website, latest Web App and tag-only stable Web App.
 
 `tauri-release.yml` runs on a pushed `v*` tag or a manual dispatch with an **existing version tag**. It checks that the tag matches all three version fields:
 
